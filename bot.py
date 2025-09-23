@@ -108,8 +108,8 @@ PHOTOS = [
     'AgACAgIAAxkBAANwaNAVqLxW653DI3noNmMVeW9DWJAAAqT0MRsQX4lKWjiCaSvX3NMBAAMCAAN5AAM2BA'
 ]
 
-async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    text = update.message.text.lower()  # Игнорируем регистр
+sync def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    text = update.message.text.lower()
     chat_id = update.message.chat_id
 
     if 'киска' in text or 'пизда' in text:
@@ -117,11 +117,20 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         caption = "Киска в деле! 😺" if 'киска' in text else "Вот тебе пизда! 😈"
         await context.bot.send_photo(chat_id=chat_id, photo=photo_id, caption=caption)
 
-def main():
+def run_bot():
     app = Application.builder().token(TOKEN).build()
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
     print("Бот запущен! Добавь его в чат.")
     app.run_polling(allowed_updates=Update.ALL_TYPES)
 
-if __name__ == '__main__':
-    main()
+threading.Thread(target=run_bot).start()
+
+web_app = Flask("")
+
+@web_app.route("/")
+def home():
+    return "Bot is alive!"
+
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", 3000))
+    serve(web_app, host="0.0.0.0", port=port)
